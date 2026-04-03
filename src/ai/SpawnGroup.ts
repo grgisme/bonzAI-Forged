@@ -44,6 +44,7 @@ export class SpawnGroup {
         for (let spawn of this.spawns) {
             if (spawn.spawning == null) {
                 outcome = spawn.createCreep(build, name, memory);
+                console.log(`[DEBUG SPAWN] Attempting to spawn ${name} with body ${build}. Outcome: ${outcome}, currentEnergy: ${this.currentSpawnEnergy}, maxEnergy: ${this.maxSpawnEnergy}`);
                 if (Memory.playerConfig.muteSpawn) break; // early
 
                 if (outcome === ERR_INVALID_ARGS) {

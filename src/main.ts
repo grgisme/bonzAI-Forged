@@ -17,6 +17,22 @@ module.exports.loop = function () {
     // Init phase - Information is gathered about the game state and game objects instantiated
     Profiler.start("init");
     loopHelper.initEmpire();
+    // Auto-bootstrap for headless environments: place a fort flag on the first spawn if missing
+    console.log(`[BOOTSTRAP] Game.flags count: ${Object.keys(Game.flags).length}`);
+    for (let f in Game.flags) console.log(`[BOOTSTRAP] found flag: ${f}`);
+
+    if (Object.keys(Game.flags).length === 0) {
+        let spawns = Object.keys(Game.spawns);
+        if (spawns.length > 0) {
+            let spawn = Game.spawns[spawns[0]];
+            console.log(`[BOOTSTRAP] Auto-placing fort_init flag at spawn ${spawn.name} in ${spawn.room.name}`);
+            let outcome = spawn.pos.createFlag('fort_init', COLOR_GREY);
+            console.log(`[BOOTSTRAP] Flag creation outcome: ${outcome}`);
+        } else {
+            console.log(`[BOOTSTRAP] No flags, and no spawns found yet.`);
+        }
+    }
+
     let operations = loopHelper.getOperations(empire);
     for (let operation of operations) operation.init();
     Profiler.end("init");

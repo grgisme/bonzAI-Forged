@@ -306,14 +306,16 @@ export class UpgradeMission extends Mission {
     }
 
     private findMaxUpgraders(totalPotency: number, potencyPerCreep: number): number {
-        if (!this.battery) return 0;
+        if (!this.battery && this.room.controller.level > 2) return 0;
 
         if (this.memory.max !== undefined) {
             console.log(`overriding max in ${this.operation.name}`);
             return this.memory.max;
         }
 
-        let max = Math.min(Math.floor(totalPotency / potencyPerCreep), 5);
+        let max = Math.min(Math.floor(totalPotency / Math.max(1, potencyPerCreep)), 5);
+        if (max === 0 && totalPotency > 0) max = 1; // Ensure at least 1 upgrader if there is potency
+
         if (this.room.controller.getUpgraderPositions()) {
             max = Math.min(this.room.controller.getUpgraderPositions().length, max)
         }
@@ -337,7 +339,14 @@ export class UpgradeMission extends Mission {
     }
 
     get totalPotency(): number {
-        if (!this.battery || this.room.hostiles.length > 0) return 0;
+        if (this.room.hostiles.length > 0) return 0;
+
+        if (!this.battery) {
+            if (this.room.controller.level <= 2) {
+                return 1; // Bootstrap fallback
+            }
+            return 0; // Otherwise, no battery means no upgraders
+        }
 
         if (!this.memory.potency || Game.time % 10 === 0) {
             if (this.room.controller.level === 8) {
